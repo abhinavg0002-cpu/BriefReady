@@ -10,7 +10,7 @@ def setup():
     changes={}
     print('BriefReady AI setup. Press Enter to keep an existing setting.')
     print('Only enable providers authorised to receive client messages. Each enabled provider may see the whole text during failover.')
-    for provider,default in [('Gemini','auto'),('Groq','llama-3.3-70b-versatile')]:
+    for provider,default in [('Gemini','auto'),('Groq','openai/gpt-oss-20b')]:
         prefix=provider.upper()
         model=prefix+'_MODEL'
         key=prefix+'_API_KEY'

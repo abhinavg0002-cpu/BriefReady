@@ -1,76 +1,154 @@
 # BriefReady
 
-**Turn unclear client requests into actionable, evidence-backed project briefs.**
+A client says, **“We need a bakery website by June. Maybe add online payments later.”** Should the developer include payments in the quote?
 
-BriefReady is a hackathon prototype for freelancers, agencies and development teams. It extracts requirements from client messages and attachments, highlights what is confirmed, uncertain or excluded, and helps people resolve missing details before work begins.
+BriefReady keeps payments open until the client decides. It puts the website in confirmed scope, flags the missing launch date and shows the exact words behind each decision. Freelancers, agencies and project teams can review the result, ask follow-up questions and share a brief with the client.
 
-## What it does
+[Download the project](https://github.com/abhinavg0002-cpu/BriefReady/archive/refs/heads/main.zip) · [Run locally](#run-locally) · [Try a request](#try-a-request) · [Architecture](#architecture) · [Testing](#testing) · [Team](#team)
 
-- Accepts text, TXT, DOCX, PDF, images (English OCR) and short voice notes or uploaded audio when speech transcription is configured.
-- Links each extracted requirement to the wording in the client request and allows manual corrections.
-- Flags ambiguous commitments, competing details, missing information and possible scope changes.
-- Generates client clarification drafts for email or WhatsApp.
-- Separates priority from confirmation and tracks delivery tasks.
-- Compares saved versions and exports team or client briefs as Markdown or printable PDFs.
-- Provides local accounts, saved briefs, editable input, light/dark themes and reduced-motion settings.
+## Run locally
 
-## How it works
+Download and extract the ZIP, or clone the repository. Open the folder containing `app.py`. The web interface is already built. You need Python 3.12 or 3.13 and an internet connection for the first installation. The basic workflow runs without an API key.
 
-```mermaid
-flowchart TD
- A[Client request] --> B[Review text and attachments]
- B --> C[Flask intake and analysis]
- C --> D[Optional AI providers]
- D --> E[Validate classified fragments]
- C --> F[Local rules and evidence]
- E --> F
- F --> G[Scope review and clarification]
- G --> H[Saved versions and comparison]
- H --> I[Delivery checklist and PDF]
-```
-
-Configured providers are tried automatically in order: Gemini, Groq and local Ollama. The browser applies local rules even if every model fails. Evidence checks source wording and a human reviews the result. The prototype uses rules and existing models without training a new classifier.
-
-## Quick start
-
-Clone this repository and run from its root on Windows (Python 3.12 or 3.13 recommended).
+**Windows** — Open PowerShell in the project folder and run
 
 ```powershell
 .\Start-BriefReady.bat
 ```
 
-Open http://127.0.0.1:5050. Create a test account and build a brief. The compiled frontend is included, so Node is unnecessary to run the release. The first run installs Python dependencies.
+**macOS or Linux** — Run these commands in a terminal
 
-Optional AI setup:
-
-```powershell
-.\Configure-AI.bat
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m waitress --listen=127.0.0.1:5050 app:app
 ```
 
-Leave cloud settings blank for local-rule mode. Configure only providers authorized to receive client text. Install Tesseract for image OCR and configure Groq transcription or local Whisper for audio. See [SETUP.md](SETUP.md) for detailed setup, tests and limits.
+**Docker** — With Docker Compose installed, run `docker compose up --build`. The named volume keeps accounts and briefs between runs. This installation has its own database and includes English OCR.
 
-## Demo and validation
+Keep the server running and open **[BriefReady on this computer](http://127.0.0.1:5050)**. Choose **Lights on**, then **Sign up**. Use a password of 10–128 characters. Opening the HTML file directly skips the server that handles accounts and uploads.
 
-- [Judge walkthrough](DEMO.md)
-- [Release notes and deployment](RELEASE.md)
-- `node check.mjs` and `node stress.mjs` exercise the local classifier, including 30 challenge cases used to guide improvements.
-- `python test.py` checks the API and example extraction with simulated audio.
-- `python test_routing.py` checks provider routing and validation with mocks.
-- `python flow.py` and `python review_flow.py` exercise browser workflows.
+## Try a request
 
-Tests cover specific examples. They do not establish general classification accuracy or production reliability.
+Paste this message and select **Build brief**.
 
-## Technology
+> We need a modern website for our bakery. Customers must browse the menu and order cakes. Maybe add online payments later. Our team will provide photos. Budget is ₹40,000. Launch by 10 June.
 
-React, JavaScript, Python, Flask, Waitress, SQLite, Tesseract OCR, optional Gemini/Groq/Ollama and optional speech transcription. Docker and Compose configuration are included for single-instance deployment. Use HTTPS, persistent storage and host-managed secrets for hosting. The app is a demonstration build with limitations documented in [SETUP.md](SETUP.md). Do not use confidential production data.
+| Where to go | What to try |
+| --- | --- |
+| **Evidence** | Select a quote to find it in the original message. Check which requirements are confirmed, unclear or excluded. Ask what “modern” means before committing to a style. |
+| **Priority** | Mark the menu as a must-have. Leave payments open. Priority tells the team how important a feature is. Confirmation records whether the client agreed to it. |
+| **Questions** | Open **Draft a client message** and choose WhatsApp or email. Copy the draft to send it yourself. Use **Review reply** to enter “No online payments” and check the exclusion before applying it. |
+| **Brief** | Add a title, open **Delivery progress** and tick a task. Check that excluded work stays off the checklist. Choose **Team** for the evidence appendix or **Client** for a shorter brief. Copy, save Markdown or use **Print / PDF**. |
+| **Saved briefs** | After autosave, reopen a version to check progress. Search, rename or delete a saved version. Use **New brief** for a separate project. |
+| **Edit message** | Add “Include a shopping cart” and rebuild. Open **Compare scope with a saved version** and choose the earlier bakery brief. Review the extra work against the original budget and deadline. |
+
+For a conflict check, enter both “Launch by 10 June” and “Launch by 20 June” in a fresh request. Review the competing dates together before applying the client's reply. Wording changes can also appear in comparisons, so the reviewer makes the final call.
+
+Use the theme switch to change between light and dark modes. Account settings include reduced motion, display name, password changes and account deletion. Log out and sign back in to return to saved work.
+
+### Documents, screenshots and voice
+
+Attach one file at a time. Use **Expand** to check and correct the extracted wording before building the brief. Page numbers and transcript times help locate the source.
+
+| Input | Requirements |
+| --- | --- |
+| TXT, DOCX, PDF | UTF-8 text, Word paragraphs and tables, or PDFs up to 12 pages. Pages with embedded text use the text layer. |
+| JPG, PNG, WebP and scanned PDFs | Install Tesseract with English data. Set `TESSERACT_CMD` in `.env` if needed. OCR reads printed words. |
+| MP3, WAV, M4A, OGG, FLAC, WebM, MP4 or microphone | Use a short clip of up to three minutes. Configure transcription below. Recording requires microphone permission and localhost or HTTPS. |
+
+Keep each file under 11 MB and the combined request within 24,000 characters and 600 fragments.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Client text or file] --> B[Review extracted text]
+    B --> C[Split into numbered fragments]
+    C --> D[Flask analysis API]
+    D --> E[Optional model routing]
+    E --> F[Validate IDs and categories]
+    C --> G[Browser rules and evidence]
+    F --> G
+    G --> H[Review scope and client replies]
+    H --> I[(SQLite versions)]
+    H --> J[Client or team brief]
+```
+
+- **Traceable evidence.** The model returns classifications against numbered fragments. The server checks IDs, types, allowed categories and any supplied quotes. The interface takes the wording from the source and highlights it. A correct quote can still be misclassified, so each decision is editable.
+- **Automatic fallback.** Flask tries enabled providers in order and keeps the most complete valid result. Local rules check uncertainty, exclusions and possible conflicts even when no provider responds. The coverage indicator measures available information. The client still decides scope.
+- **Version history.** SQLite keeps accounts and snapshots together for a single-server installation. Each comparison uses an earlier version selected by the reviewer. Both exports use the same reviewed requirements.
+
+### APIs, models and libraries
+
+| Component | Technology and purpose |
+| --- | --- |
+| Interface | React, JavaScript, CSS and esbuild. Space Grotesk and Archivo Black are bundled with the page. |
+| Server | Python, Flask, Waitress, Flask-Limiter, Werkzeug, Requests and python-dotenv. SQLite stores accounts and briefs. |
+| Application API | `POST /extract` reads attachments. `POST /analyze` classifies fragments. `/api/*` manages accounts and versions. `GET /health` checks the server. |
+| Text models | Google Gemini GenerateContent with `gemini-3.5-flash-lite`, Groq Chat Completions with `openai/gpt-oss-20b`, and local Ollama with `qwen2.5:3b`. These are the team's tested configurations. Available models vary by account. |
+| Extraction | pypdfium2, python-docx, Pillow and Tesseract. Optional local faster-whisper or Groq Audio Transcriptions with `whisper-large-v3-turbo`. |
+| Data and templates | User-supplied requests and replies, synthetic test cases, hand-written classification rules and project-specific brief and message templates. No external training dataset or custom model training. |
+
+### Enable optional services
+
+On Windows, after the first launch, run `.\Configure-AI.bat` in the project folder. On other platforms, run `python configure_ai.py` in the active environment. Alternatively, copy `.env.example` to `.env` and fill in only the settings you need.
+
+- **Cloud text** — Set the matching `GEMINI_API_KEY` and `GEMINI_MODEL`, or `GROQ_API_KEY` and `GROQ_MODEL`. Each enabled provider may receive the complete reviewed text during fallback. Only enable services approved for that data.
+- **Local text** — Start Ollama, run `ollama pull qwen2.5:3b` and set `OLLAMA_MODEL=qwen2.5:3b`. The native server connects to port 11434 on the same machine.
+- **Audio** — Install `faster-whisper` in the project environment and set `WHISPER_MODEL=base` for local transcription. The first run downloads the model. Alternatively, configure a Groq key and check the audio consent box before uploading or recording.
+
+Restart after configuration. Run `python check_setup.py` in the project environment to inspect setup. Add `--live` to send a synthetic classification request to each enabled provider. This uses provider quota and tests text only.
+
+For hosting, use the Dockerfile, mount persistent writable storage at `/data`, enable HTTPS and set `HTTPS_ONLY=1`. Configure cloud keys in the host's secret settings. The supplied Compose service uses cloud settings from the environment. Host Ollama and local speech require separate container setup.
+
+## Testing
+
+During internal prototype reviews, the team recorded these issues and changes.
+
+| Feedback | Change | How to check |
+| --- | --- | --- |
+| Extracted text was hard to review in a small box. | Added an expanded editor. | Attach a text file, expand it and correct one sentence. |
+| A client correction required starting over. | Added message editing and version comparison. | Change a deadline, rebuild and compare the versions. |
+| The change log moved while scrolling. | Kept the log in the normal page layout. | Scroll a long brief and check that the log moves with the page. |
+| The analysis provider label distracted from the scope. | Moved provider details under the source. | Open the analysis details when checking fallback. |
+
+The local engine passed 21 baseline examples and 30 targeted regression cases, including conflicting dates, exclusions and compound questions. These are development cases used to improve the rules. Independent user testing and a broader accuracy study are still pending.
+
+<details>
+<summary>Reproduce the checks or rebuild the frontend</summary>
+
+Use a fresh checkout with no provider credentials. Install the Python requirements first. The OCR fixture requires English Tesseract and DejaVu Sans. Browser tests use Playwright Chromium.
+
+```bash
+npm test
+python -m pip install reportlab playwright
+python -m playwright install chromium
+python test.py
+python test_routing.py
+python flow.py
+python review_flow.py
+```
+
+The API tests cover documents, OCR and simulated audio. Routing tests simulate provider failures. Browser tests cover signup, saved briefs, mobile upload, replies, scope changes, progress and exports. Use a real recording to check the configured speech service.
+
+To edit the frontend, run `npm ci`, change the source files and run `npm run build` to regenerate `BriefReady.html`.
+
+</details>
 
 ## Team
 
-| Member | Responsibility |
+| Team member | Role and contribution |
 | --- | --- |
-| Apoorva Lakkakula | Team Leader & AI Developer — core analysis, Gemini integration, classification, ambiguity detection and question generation |
-| Abhinav Gunda | Backend Developer — Flask, APIs, evidence verification and validation |
-| Shrujana Katkuri | Frontend & UI/UX Developer — React, dashboard and editable briefs |
-| Yamini Koritala | Architecture & Integration — architecture, integration, deployment and documentation |
+| **Apoorva Lakkakula** | **Team Leader & AI Developer** — Leads development of the core AI engine, Gemini integration, requirement analysis, classification, ambiguity detection and question generation. |
+| **Abhinav Gunda** | **Backend Developer** — Handles Flask, API endpoints, evidence verification and response validation. |
+| **Shrujana Katkuri** | **Frontend & UI/UX Developer** — Builds the React dashboard, input review and editable brief interface. |
+| **Yamini Koritala** | **Architecture & Integration** — Designs the system architecture, connects the components and manages deployment configuration and documentation. |
 
-These are planned team responsibilities. The team should document actual contributions in the submission. ChatGPT/Codex assisted development, testing and documentation. Third-party notices are included.
+## Future enhancements
+
+- Let clients answer open questions and sign off on a specific brief through a shared link.
+- Distinguish wording changes from additional work when comparing versions.
+- Evaluate classification on anonymised requests labelled by independent reviewers.
+- Support multilingual voice notes and mixed-language client messages.

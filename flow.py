@@ -101,11 +101,11 @@ with tempfile.TemporaryDirectory() as tmp:
   click('＋ New brief')
   p.locator('input[type=file]').wait_for(state='attached')
   from pathlib import Path
-  demo=Path('DEMO.md').read_text(encoding='utf-8').split('\n> ')[1].split('\n')[0]
+  demo='We need a modern website for our bakery. Customers must browse the menu and order cakes. Maybe add online payments later. Our team will provide photos. Budget is ₹40,000. Launch by 10 June.'
   p.locator('textarea').fill(demo)
   with p.expect_file_chooser() as chooser:click('↑ Upload audio')
   assert '.mp3' in p.locator('input[type=file]').get_attribute('accept')
-  p.locator('input[type=file]').set_input_files('demo-update.txt')
+  p.locator('input[type=file]').set_input_files(dict(name='update.txt',mimeType='text/plain',buffer=b'Launch by 20 June. Use glassmorphism. Include a contact form.'))
   p.get_by_text('Check the extracted wording before analysis.').wait_for()
   click('Expand ↗')
   assert p.locator('dialog textarea').bounding_box()['height']>300
@@ -124,8 +124,8 @@ with tempfile.TemporaryDirectory() as tmp:
   assert 'No online payments' in preview.split('Exclusions')[1].split('To be confirmed')[0]
   assert 'payments' not in preview.split('Delivery checklist')[1].split('Evidence')[0]
   p.locator('.format select').select_option('client')
-  assert 'demo-update.txt' not in p.locator('.printBrief').inner_text()
+  assert 'update.txt' not in p.locator('.printBrief').inner_text()
   assert '[E1]' not in p.locator('.printBrief').inner_text()
-  print('Judge walkthrough and client export passed')
+  print('Scope review and client export passed')
   b.close()
  server.shutdown()

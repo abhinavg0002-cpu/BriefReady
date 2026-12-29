@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
   assert 'Must-have' in p.locator('.printBrief').inner_text()
   p.wait_for_timeout(2200)
   assert p.evaluate("fetch('/api/me').then(r=>r.json()).then(j=>j.files[0].doc.rows.some(r=>r.done))")
-  p.pdf(path='/tmp/sample.pdf',prefer_css_page_size=True)
+  p.pdf(path=os.path.join(tmp,'sample.pdf'),prefer_css_page_size=True)
   print('Scope, priority, message and saved progress passed')
   b.close()
  server.shutdown()
