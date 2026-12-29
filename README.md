@@ -4,7 +4,12 @@ A client says, **“We need a bakery website by June. Maybe add online payments 
 
 BriefReady keeps payments open until the client decides. It puts the website in confirmed scope, flags the missing launch date and shows the exact words behind each decision. Freelancers, agencies and project teams can review the result, ask follow-up questions and share a brief with the client.
 
-[Download the project](https://github.com/abhinavg0002-cpu/BriefReady/archive/refs/heads/main.zip) · [Run locally](#run-locally) · [Try a request](#try-a-request) · [Architecture](#architecture) · [Testing](#testing) · [Team](#team)
+[Live product](https://briefready-ldbr.onrender.com) · [Download the project](https://github.com/abhinavg0002-cpu/BriefReady/archive/refs/heads/main.zip) · [Run locally](#run-locally) · [Try a request](#try-a-request) · [Architecture](#architecture) · [Testing](#testing) · [Team](#team)
+
+## Product videos
+
+- [Full product demo — BriefReady](https://drive.google.com/file/d/1E0rWSaK540C1hh_86Qm3HL0LoauNDwbw/view?usp=drivesdk) — Walkthrough of the workflow and key features.
+- [Launch video — BriefReady](https://drive.google.com/file/d/1XCTsgvmZ9pXm6ISnpd802HxS9oE9CEYS/view?usp=drivesdk) — A short product overview.
 
 ## Run locally
 
