@@ -72,20 +72,20 @@ flowchart LR
     C --> G[Browser rules and evidence]
     F --> G
     G --> H[Review scope and client replies]
-    H --> I[(SQLite versions)]
+    H --> I[(Database versions)]
     H --> J[Client or team brief]
 ```
 
 - **Traceable evidence.** The model returns classifications against numbered fragments. The server checks IDs, types, allowed categories and any supplied quotes. The interface takes the wording from the source and highlights it. A correct quote can still be misclassified, so each decision is editable.
 - **Automatic fallback.** Flask tries enabled providers in order and keeps the most complete valid result. Local rules check uncertainty, exclusions and possible conflicts even when no provider responds. The coverage indicator measures available information. The client still decides scope.
-- **Version history.** SQLite keeps accounts and snapshots together for a single-server installation. Each comparison uses an earlier version selected by the reviewer. Both exports use the same reviewed requirements.
+- **Version history.** SQLite keeps accounts and snapshots together in a local installation. PostgreSQL is available through DATABASE_URL for persistent cloud storage. Each comparison uses an earlier version selected by the reviewer. Both exports use the same reviewed requirements.
 
 ### APIs, models and libraries
 
 | Component | Technology and purpose |
 | --- | --- |
 | Interface | React, JavaScript, CSS and esbuild. Space Grotesk and Archivo Black are bundled with the page. |
-| Server | Python, Flask, Waitress, Flask-Limiter, Werkzeug, Requests and python-dotenv. SQLite stores accounts and briefs. |
+| Server | Python, Flask, Waitress, Flask-Limiter, Werkzeug, Requests and python-dotenv. SQLite stores accounts and briefs locally. PostgreSQL stores them on the hosted service when configured. |
 | Application API | `POST /extract` reads attachments. `POST /analyze` classifies fragments. `/api/*` manages accounts and versions. `GET /health` checks the server. |
 | Text models | Google Gemini GenerateContent with `gemini-3.5-flash-lite`, Groq Chat Completions with `openai/gpt-oss-20b`, and local Ollama with `qwen2.5:3b`. These are the team's tested configurations. Available models vary by account. |
 | Extraction | pypdfium2, python-docx, Pillow and Tesseract. Optional local faster-whisper or Groq Audio Transcriptions with `whisper-large-v3-turbo`. |
@@ -101,7 +101,18 @@ On Windows, after the first launch, run `.\Configure-AI.bat` in the project fold
 
 Restart after configuration. Run `python check_setup.py` in the project environment to inspect setup. Add `--live` to send a synthetic classification request to each enabled provider. This uses provider quota and tests text only.
 
-For hosting, use the Dockerfile, mount persistent writable storage at `/data`, enable HTTPS and set `HTTPS_ONLY=1`. Configure cloud keys in the host's secret settings. The supplied Compose service uses cloud settings from the environment. Host Ollama and local speech require separate container setup.
+## Hosting
+
+The root `render.yaml` defines a Render Docker web service in Singapore and a PostgreSQL database, both on the free plan. The database connection is injected by Render. The following setup uses a fresh hosted database; it does not copy local accounts or briefs.
+
+1. Connect the repository to Render and create a Blueprint from the root `render.yaml`.
+2. Review the plan and confirm both resources are free. Wait for the web service deployment to finish.
+3. Check the service's HTTPS URL and `/health`, then create a test account, save a brief and sign in again.
+4. The baseline requirements workflow works with local rules. If authorised, add provider keys through the web service's Environment settings, never through GitHub. Audio transcription requires an enabled speech provider. Local Ollama is not included in the hosted container.
+
+Run a private-window test before sharing the URL. The free web service may sleep after inactivity and take about a minute to wake. The free PostgreSQL database expires after 30 days. Export important briefs and arrange continued storage before expiry.
+
+For other hosts, use the Dockerfile and set `HTTPS_ONLY=1`. Configure `DATABASE_URL` to a PostgreSQL connection string using the host's private environment variables, or mount persistent writable storage at `/data` for SQLite. Supabase PostgreSQL is an optional alternative when long-lived managed storage is needed; it is not required for this configuration. The supplied Compose service uses cloud provider settings from the environment. Host Ollama and local speech require separate container setup.
 
 ## Testing
 
@@ -127,11 +138,12 @@ python -m pip install reportlab playwright
 python -m playwright install chromium
 python test.py
 python test_routing.py
+python test_storage.py
 python flow.py
 python review_flow.py
 ```
 
-The API tests cover documents, OCR and simulated audio. Routing tests simulate provider failures. Browser tests cover signup, saved briefs, mobile upload, replies, scope changes, progress and exports. Use a real recording to check the configured speech service.
+The API tests cover documents, OCR and simulated audio. Routing tests simulate provider failures. Browser tests cover signup, saved briefs, mobile upload, replies, scope changes, progress and exports. Use a real recording to check the configured speech service. The storage regression test covers restart persistence, account isolation, rename and deletion. To test PostgreSQL as well, set BRIEF_TEST_DATABASE_URL to a disposable test database; never use the deployed database.
 
 To edit the frontend, run `npm ci`, change the source files and run `npm run build` to regenerate `BriefReady.html`.
 
